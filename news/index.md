@@ -2,6 +2,8 @@
 
 ## soilDB 2.9.4 (2026-11-25)
 
+CRAN release: 2026-11-26
+
 - [`fetchLDM()`](http://ncss-tech.github.io/soilDB/reference/fetchLDM.md)
   now includes “HM” (heavy metals), “M” (moist state), and “N” (no
   coarse fragment reference) preparation codes by default; thanks to
