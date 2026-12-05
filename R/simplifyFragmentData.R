@@ -219,8 +219,8 @@ simplifyFragmentData <- function(rf, id.var, vol.var = "fragvol", prefix = "frag
       ), stringsAsFactors = FALSE)
   }
 
-  # are there any fractions or the total >= 100%
-  gt.100 <- lapply(rf.wide[, -id.col.idx, drop = FALSE], FUN = function(i) i >= 100)
+  # are there any fractions or the total > 100%
+  gt.100 <- lapply(rf.wide[, -id.col.idx, drop = FALSE], FUN = function(i) i > 100)
 
   # check each size fraction and report id.var if there are any
   gt.100.matches <- sapply(gt.100, any, na.rm = TRUE)
@@ -233,7 +233,7 @@ simplifyFragmentData <- function(rf, id.var, vol.var = "fragvol", prefix = "frag
     gt100nm <- paste0(gsub(" ", ".", msg), ".gt100.", id.var)
     assign(gt100nm, value = flagged.ids, envir = get_soilDB_env())
     
-    message(sprintf("NOTE: some %s have %s >= 100%%", id.var, msg))
+    message(sprintf("NOTE: some %s have %s > 100%%", id.var, msg))
   }
 
   # compute total fragments

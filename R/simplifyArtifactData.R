@@ -93,8 +93,8 @@ simplifyArtifactData <- function(art, id.var, vol.var = "huartvol", nullFragsAre
       ), stringsAsFactors = FALSE)
   }
   
-  # are there any fractions or the total >= 100%
-  gt.100 <- lapply(art.wide[, -id.col.idx, drop = FALSE], FUN = function(i) i >= 100)
+  # are there any fractions or the total > 100%
+  gt.100 <- lapply(art.wide[, -id.col.idx, drop = FALSE], FUN = function(i) i > 100)
   gt.100.matches <- sapply(gt.100, any, na.rm = TRUE)
   if (any(gt.100.matches)) {
     # search within each fraction
@@ -105,7 +105,7 @@ simplifyArtifactData <- function(art, id.var, vol.var = "huartvol", nullFragsAre
     gt100nm <- paste0("artifact.volume.gt100.", id.var)
     assign(gt100nm, value = flagged.ids, envir = get_soilDB_env())
     
-    message(sprintf("NOTE: some %s have artifact volume >= 100%%", id.var))
+    message(sprintf("NOTE: some %s have artifact volume > 100%%", id.var))
   }
 
   # compute total artifacts
