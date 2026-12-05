@@ -481,3 +481,28 @@ test_that("simplifyFragmentData nullFragsAreZero works as expected", {
   expect_false(anyNA(b))
 })
 
+test_that("surface fragment summaries are not duplicated for pedons sharing a site observation", {
+  # Three dummy pedons are linked to one site observation, with two surface-fragment records.
+  pedons <- data.frame(
+    siteiid = rep(101L, 3),
+    siteobsiid = rep(201L, 3),
+    peiid = c(301L, 302L, 303L)
+  )
+  surface.fragments <- data.frame(
+    siteobsiid = c(201L, 201L),
+    sfragcov = c(4, 6),
+    sfragsize_l = c(2L, 2L),
+    sfragsize_r = c(10L, 10L),
+    sfragsize_h = c(75L, 75L),
+    sfragshp = c("nonflat", "nonflat"),
+    sfraghard = c("strongly cemented", "strongly cemented")
+  )
+
+  result <- .joinSurfaceFragmentData(pedons, surface.fragments)
+
+  expect_equal(nrow(result), 3L)
+  expect_equal(result$peiid, pedons$peiid)
+  expect_equal(result$surface_total_frags_pct, rep(10, 3))
+  expect_equal(result$surface_gravel, rep(10, 3))
+})
+
