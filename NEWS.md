@@ -1,3 +1,6 @@
+# soilDB 2.9.5 (development)
+ - `fetchNASIS()`: fix sum of surface fragments for multiple pedons linked to same site observation; change QC output to simply flag cases where multiple pedons are linked rather than focus on surface fragments.
+
 # soilDB 2.9.4 (2026-11-25)
  - `fetchLDM()` now includes "HM" (heavy metals), "M" (moist state), and "N" (no coarse fragment reference) preparation codes by default; thanks to Jacob Islieb
  - `SDA_spatialQuery()` now supports `addFields` for tabular and feature queries (#440)
