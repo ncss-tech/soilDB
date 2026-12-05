@@ -71,12 +71,8 @@ get_site_data_from_NASIS_db <- function(SS = TRUE, include_pedon = TRUE, nullFra
 
 ORDER BY siteobs_View_1.siteobsiid;")
       
-  q2 <- paste0("SELECT siteiid, siteobsiid, 
-         ", ifelse(include_pedon, "peiid, ", ""), "
-         sitesurffrags_View_1.* FROM sitesurffrags_View_1 
+  q2 <- paste0("SELECT siteobsiid, sitesurffrags_View_1.* FROM sitesurffrags_View_1 
          INNER JOIN siteobs_View_1 ON sitesurffrags_View_1.siteobsiidref = siteobs_View_1.siteobsiid
-         INNER JOIN site_View_1 ON siteobs_View_1.siteiidref = site_View_1.siteiid
-         ", ifelse(include_pedon, "LEFT OUTER JOIN pedon_View_1 ON siteobs_View_1.siteobsiid = pedon_View_1.siteobsiidref", ""), "
          ORDER BY siteobs_View_1.siteobsiid;")
 
   q3 <- "SELECT site_View_1.siteiid, ovegclid, ovegclname, ovegcldesc, ovegcliid 
@@ -119,13 +115,13 @@ ORDER BY siteobs_View_1.siteobsiid;")
 	
 	# surface fragments
 	sfr <- dbQueryNASIS(channel, q2, close = FALSE)
-	
-	multi.siteobs <- unique(sfr[, c("siteiid", "siteobsiid")])
-	multisite <- table(multi.siteobs$siteiid) 
+
+	multi.siteobs <- unique(d[, c("siteiid", "siteobsiid")])
+	multisite <- table(multi.siteobs$siteiid)
 	if (any(multisite > 1)) {
-	  assign("multisiteobs.surface", value = multi.siteobs[multi.siteobs$siteiid %in% names(multisite[multisite > 1]),], envir = get_soilDB_env())
+	  assign("multisiteobs", value = multi.siteobs[multi.siteobs$siteiid %in% names(multisite[multisite > 1]),], envir = get_soilDB_env())
 	}
-	
+
 	phs <- simplifyFragmentData(
 	  uncode(sfr, dsn = dsn),
 	  id.var = "siteobsiid",
