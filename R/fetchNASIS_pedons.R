@@ -274,10 +274,10 @@
     )
   }
   
-  if (exists('multisiteobs.surface', envir = get_soilDB_env()) &&
-      length(get('multisiteobs.surface', envir = get_soilDB_env())) > 0) {
+  if (exists('multisiteobs', envir = get_soilDB_env()) &&
+      length(get('multisiteobs', envir = get_soilDB_env())) > 0) {
     message(
-      "-> QC: surface fragment records from multiple site observations:\n\tUse `get('multisiteobs.surface', envir=get_soilDB_env())` for site (siteiid) and site observation (siteobsiid)"
+      "-> QC: site with multiple site observations:\n\tUse `get('multisiteobs', envir=get_soilDB_env())` for site (siteiid) and site observation (siteobsiid)"
     )
   }
   

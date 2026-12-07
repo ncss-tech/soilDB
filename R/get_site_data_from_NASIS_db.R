@@ -71,12 +71,8 @@ get_site_data_from_NASIS_db <- function(SS = TRUE, include_pedon = TRUE, nullFra
 
 ORDER BY siteobs_View_1.siteobsiid;")
       
-  q2 <- paste0("SELECT siteiid, siteobsiid, 
-         ", ifelse(include_pedon, "peiid, ", ""), "
-         sitesurffrags_View_1.* FROM sitesurffrags_View_1 
+  q2 <- paste0("SELECT siteobsiid, sitesurffrags_View_1.* FROM sitesurffrags_View_1 
          INNER JOIN siteobs_View_1 ON sitesurffrags_View_1.siteobsiidref = siteobs_View_1.siteobsiid
-         INNER JOIN site_View_1 ON siteobs_View_1.siteiidref = site_View_1.siteiid
-         ", ifelse(include_pedon, "LEFT OUTER JOIN pedon_View_1 ON siteobs_View_1.siteobsiid = pedon_View_1.siteobsiidref", ""), "
          ORDER BY siteobs_View_1.siteobsiid;")
 
   q3 <- "SELECT site_View_1.siteiid, ovegclid, ovegclname, ovegcldesc, ovegcliid 
@@ -119,43 +115,14 @@ ORDER BY siteobs_View_1.siteobsiid;")
 	
 	# surface fragments
 	sfr <- dbQueryNASIS(channel, q2, close = FALSE)
-	
-	multi.siteobs <- unique(sfr[, c("siteiid", "siteobsiid")])
-	multisite <- table(multi.siteobs$siteiid) 
+
+	multi.siteobs <- unique(d[, c("siteiid", "siteobsiid")])
+	multisite <- table(multi.siteobs$siteiid)
 	if (any(multisite > 1)) {
-	  assign("multisiteobs.surface", value = multi.siteobs[multi.siteobs$siteiid %in% names(multisite[multisite > 1]),], envir = get_soilDB_env())
+	  assign("multisiteobs", value = multi.siteobs[multi.siteobs$siteiid %in% names(multisite[multisite > 1]),], envir = get_soilDB_env())
 	}
-	
-	phs <- simplifyFragmentData(
-	  uncode(sfr, dsn = dsn),
-	  id.var = "siteobsiid",
-	  vol.var = "sfragcov",
-	  prefix = "sfrag",
-	  msg = "surface fragment cover"
-	)
-	
-	colnames(phs) <- paste0("surface_", colnames(phs))
-	colnames(phs)[1] <- "siteobsiid"
-	
-	if (nrow(d) > 0) {
-	  ldx <- !d$siteobsiid %in% phs$siteobsiid
-	  if (!any(ldx)) {
-	    phs <- phs[seq_len(nrow(d)), ]
-	    phs$siteobsiid <- d$siteobsiid
-	  } else {
-	    phs_null <- phs[0, ][rep(NA_integer_, sum(ldx)), ]
-	    phs_null$siteobsiid <- d$siteobsiid[ldx]
-	    phs <- rbind(phs, phs_null)
-	  }
-  	
-  	# handle NA for totals
-  	if (nullFragsAreZero) {
-  	  phs[is.na(phs)] <- 0
-  	} 
-  	d2 <- merge(d, phs, by = "siteobsiid", all.x = TRUE, sort = FALSE)
-	} else {
-	  d2 <- cbind(d, phs[0, ])
-	}
+
+	d2 <- .joinSurfaceFragmentData(d, uncode(sfr, dsn = dsn), nullFragsAreZero)
 	
 	# short-circuit: 0 rows means nothing in the selected set and thus we stop here
 	if (nrow(d2) == 0) {
@@ -219,6 +186,37 @@ ORDER BY siteobs_View_1.siteobsiid;")
   d2$slope_shape <- factor(d2$slope_shape, levels = ss.levels)
 
 	return(d2)
+}
+
+.joinSurfaceFragmentData <- function(d, sfr, nullFragsAreZero = TRUE) {
+  phs <- simplifyFragmentData(
+    sfr,
+    id.var = "siteobsiid",
+    vol.var = "sfragcov",
+    prefix = "sfrag",
+    msg = "surface fragment cover"
+  )
+
+  colnames(phs) <- paste0("surface_", colnames(phs))
+  colnames(phs)[1] <- "siteobsiid"
+
+  if (nrow(d) == 0) {
+    return(cbind(d, phs[0, ]))
+  }
+
+  # Include one empty summary per site observation with no surface fragments.
+  missing.siteobs <- setdiff(unique(d$siteobsiid), phs$siteobsiid)
+  if (length(missing.siteobs) > 0) {
+    phs_null <- phs[rep(NA_integer_, length(missing.siteobs)), , drop = FALSE]
+    phs_null$siteobsiid <- missing.siteobs
+    phs <- rbind(phs, phs_null)
+  }
+
+  if (nullFragsAreZero) {
+    phs[is.na(phs)] <- 0
+  }
+
+  merge(d, phs, by = "siteobsiid", all.x = TRUE, sort = FALSE)
 }
 
 #' @description `get_site_association_from_NASIS()`: Get Associated User Site IDs for each Site.
